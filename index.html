@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lumière Retouch — Real Estate Photo Editing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ============ TOKENS ============ */
+:root{
+  --white:#ffffff;
+  --cream:#faf8f5;
+  --line:#e7e3dd;
+  --black:#0b0b0a;
+  --charcoal:#161513;
+  --charcoal-2:#1f1e1b;
+  --ink:#2a2823;
+  --gray:#6f6b64;
+  --gray-light:#9a958c;
+  --orange:#f68b1f;
+  --orange-dark:#d9720a;
+  --orange-tint:#fff2e2;
+  --shadow-sm: 0 2px 12px rgba(20,18,14,0.06);
+  --shadow-md: 0 12px 40px rgba(20,18,14,0.10);
+  --shadow-lg: 0 24px 70px rgba(20,18,14,0.18);
+  --radius: 18px;
+  --radius-sm: 10px;
+  --container: 1240px;
+}
+
+*{box-sizing:border-box; margin:0; padding:0;}
+html{scroll-behavior:smooth;}
+body{
+  font-family:'Manrope', sans-serif;
+  color:var(--ink);
+  background:var(--white);
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+img{max-width:100%; display:block;}
+a{text-decoration:none; color:inherit;}
+ul{list-style:none;}
+button{font-family:inherit; cursor:pointer; border:none; background:none;}
+.container{max-width:var(--container); margin:0 auto; padding:0 32px;}
+
+h1,h2,h3,h4{
+  font-family:'Fraunces', serif;
+  font-weight:500;
+  line-height:1.08;
+  letter-spacing:-0.01em;
+  color:var(--black);
+}
+
+.eyebrow{
+  display:inline-flex; align-items:center; gap:10px;
+  font-size:12px; font-weight:700; letter-spacing:0.18em; text-transform:uppercase;
+  color:var(--orange-dark);
+}
+.eyebrow::before{
+  content:''; width:22px; height:1px; background:var(--orange);
+}
+
+section{position:relative;}
+
+/* ============ BUTTONS ============ */
+.btn{
+  display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  padding:16px 30px;
+  border-radius:100px;
+  font-size:14px; font-weight:700; letter-spacing:0.02em;
+  transition: all .35s cubic-bezier(.2,.8,.2,1);
+  white-space:nowrap;
+}
+.btn-primary{
+  background:var(--orange); color:var(--white);
+  box-shadow:0 10px 30px rgba(246,139,31,0.35);
+}
+.btn-primary:hover{ background:var(--orange-dark); transform:translateY(-2px); box-shadow:0 14px 34px rgba(246,139,31,0.45);}
+.btn-secondary{
+  background:transparent; color:var(--black); border:1.5px solid var(--black);
+}
+.btn-secondary:hover{ background:var(--black); color:var(--white); transform:translateY(-2px);}
+.btn-secondary.light{ border-color:rgba(255,255,255,0.4); color:var(--white); }
+.btn-secondary.light:hover{ background:var(--white); color:var(--black); }
+.btn-sm{
+  padding:10px 20px; font-size:12px; border-radius:100px;
+  background:var(--orange-tint); color:var(--orange-dark); font-weight:700;
+}
+.btn-sm:hover{ background:var(--orange); color:var(--white); }
+.link-arrow{
+  display:inline-flex; align-items:center; gap:8px; font-size:14px; font-weight:700; color:var(--orange);
+  transition: gap .3s ease;
+}
+.link-arrow:hover{ gap:13px; }
+
+/* ============ NAV ============ */
+.nav{
+  position:fixed; top:0; left:0; right:0; z-index:1000;
+  background:rgba(250,248,245,0.75);
+  backdrop-filter: blur(16px) saturate(160%);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  border-bottom:1px solid rgba(20,18,14,0.06);
+  transition: background .3s ease;
+}
+.nav .container{
+  display:flex; align-items:center; justify-content:space-between;
+  height:82px;
+}
+.brand{
+  display:flex; align-items:center; gap:10px;
+  font-family:'Fraunces', serif; font-size:21px; font-weight:600; color:var(--black);
+}
+.brand span{ color:var(--orange); }
+.nav-links{ display:flex; align-items:center; gap:38px; }
+.nav-links a{
+  font-size:14px; font-weight:600; color:var(--ink); position:relative; padding:4px 0;
+}
+.nav-links a::after{
+  content:''; position:absolute; left:0; bottom:-2px; width:0; height:2px; background:var(--orange);
+  transition:width .3s ease;
+}
+.nav-links a:hover::after{ width:100%; }
+.nav-cta{ display:flex; align-items:center; gap:18px; }
+.nav-burger{ display:none; }
+
+/* ============ HERO ============ */
+.hero{
+  padding:150px 0 60px;
+  background:
+    radial-gradient(circle at 85% 10%, rgba(246,139,31,0.08), transparent 45%),
+    var(--cream);
+}
+.hero-grid{
+  display:grid; grid-template-columns: 1.05fr 1fr; gap:70px; align-items:center;
+}
+.hero-left h1{
+  font-size:clamp(42px, 5.2vw, 68px);
+  margin:22px 0 24px;
+}
+.hero-left p{
+  font-size:17px; line-height:1.7; color:var(--gray); max-width:480px; margin-bottom:36px;
+}
+.hero-actions{ display:flex; gap:16px; margin-bottom:44px; flex-wrap:wrap;}
+.trust-row{
+  display:flex; align-items:center; gap:22px; flex-wrap:wrap;
+}
+.stars{ display:flex; gap:3px; color:var(--orange); font-size:16px; }
+.trust-text{ font-size:13px; color:var(--gray); }
+.trust-text strong{ color:var(--black); }
+.avatars{ display:flex; }
+.avatars img{
+  width:34px; height:34px; border-radius:50%; border:2px solid var(--cream); object-fit:cover; margin-left:-10px;
+}
+.avatars img:first-child{ margin-left:0; }
+
+/* hero collage */
+.hero-right{ position:relative; }
+.collage{
+  display:grid; grid-template-columns: 1fr 1fr; grid-template-rows: 170px 170px;
+  gap:16px;
+}
+.collage-item{
+  position:relative; overflow:hidden; border-radius:var(--radius);
+  box-shadow: var(--shadow-md);
+}
+.collage-item img{
+  width:100%; height:100%; object-fit:cover; transition:transform .6s ease;
+}
+.collage-item:hover img{ transform:scale(1.06); }
+.collage-tag{
+  position:absolute; bottom:12px; left:12px;
+  background:rgba(11,11,10,0.55); backdrop-filter:blur(6px);
+  color:#fff; font-size:11px; font-weight:700; letter-spacing:0.04em;
+  padding:6px 12px; border-radius:100px;
+}
+.collage-item.tall{ grid-row: span 2; }
+
+/* before/after signature slider */
+.ba-slider{
+  position:relative; overflow:hidden; border-radius:var(--radius);
+  box-shadow: var(--shadow-lg);
+  aspect-ratio: 1/1;
+  cursor: ew-resize;
+  user-select:none;
+}
+.ba-slider img{ position:absolute; top:0; left:0; width:100%; height:100%; object-fit:cover; }
+.ba-after-wrap{ position:absolute; top:0; left:0; height:100%; width:50%; overflow:hidden; }
+.ba-after-wrap img{ position:absolute; top:0; left:0; height:100%; width:var(--slider-w, 900px); max-width:none; object-fit:cover; }
+.ba-handle{
+  position:absolute; top:0; bottom:0; left:50%; width:3px; background:var(--white);
+  transform:translateX(-50%);
+  box-shadow:0 0 0 1px rgba(0,0,0,0.1);
+}
+.ba-handle::after{
+  content:'⇔'; position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+  width:44px; height:44px; border-radius:50%; background:var(--white); color:var(--orange-dark);
+  display:flex; align-items:center; justify-content:center; font-size:18px; box-shadow:var(--shadow-md);
+}
+.ba-label{
+  position:absolute; top:14px; font-size:11px; font-weight:800; letter-spacing:0.08em; color:#fff;
+  background:rgba(11,11,10,0.55); backdrop-filter:blur(6px); padding:6px 12px; border-radius:100px;
+}
+.ba-label.before{ left:14px; }
+.ba-label.after{ right:14px; }
+
+/* stats */
+.stats-row{
+  margin-top:56px; display:grid; grid-template-columns:repeat(3,1fr); gap:20px;
+}
+.stat-card{
+  background:var(--white); border:1px solid var(--line); border-radius:var(--radius);
+  padding:26px 24px; box-shadow:var(--shadow-sm);
+  transition: transform .35s ease, box-shadow .35s ease;
+}
+.stat-card:hover{ transform:translateY(-6px); box-shadow:var(--shadow-md); }
+.stat-num{
+  font-family:'Fraunces', serif; font-size:38px; color:var(--orange-dark); font-weight:600;
+}
+.stat-label{ font-size:13px; color:var(--gray); margin-top:4px; font-weight:600; }
+
+/* ============ INTRO ============ */
+.intro{ padding:130px 0 100px; text-align:center; }
+.intro h2{ font-size:clamp(30px,3.6vw,46px); max-width:780px; margin:0 auto; }
+.intro p{ max-width:600px; margin:24px auto 0; color:var(--gray); font-size:16px; line-height:1.75; }
+.divider{
+  width:70px; height:3px; background:var(--orange); margin:36px auto 0; border-radius:3px;
+}
+
+/* ============ SERVICES ALTERNATING ============ */
+.services{ padding:40px 0 120px; background:var(--white); }
+.section-head{ text-align:center; margin-bottom:80px; }
+.section-head h2{ font-size:clamp(28px,3.4vw,42px); margin-top:14px;}
+.service-row{
+  display:grid; grid-template-columns: 1fr 1fr; gap:70px; align-items:center;
+  padding:60px 0; border-bottom:1px solid var(--line);
+}
+.service-row:last-child{ border-bottom:none; }
+.service-row.reverse .s-media{ order:2; }
+.service-row.reverse .s-copy{ order:1; }
+.s-media{
+  border-radius:var(--radius); overflow:hidden; box-shadow:var(--shadow-md);
+  aspect-ratio:4/3; position:relative;
+}
+.s-media img{ width:100%; height:100%; object-fit:cover; transition:transform .7s ease; }
+.s-media:hover img{ transform:scale(1.05); }
+.s-icon{
+  width:52px; height:52px; border-radius:14px; background:var(--orange-tint);
+  display:flex; align-items:center; justify-content:center; color:var(--orange-dark); margin-bottom:22px;
+}
+.s-copy h3{ font-size:28px; margin-bottom:14px; font-weight:500; }
+.s-copy p{ color:var(--gray); line-height:1.75; font-size:15.5px; margin-bottom:24px; max-width:440px; }
+.s-index{ font-size:12px; color:var(--gray-light); font-weight:700; letter-spacing:0.1em; margin-bottom:10px; display:block; }
+
+/* ============ BANNER ============ */
+.banner{
+  height:520px; position:relative; overflow:hidden; margin:0;
+}
+.banner img{ width:100%; height:100%; object-fit:cover; }
+.banner-overlay{
+  position:absolute; inset:0; background:linear-gradient(180deg, rgba(11,11,10,0.05) 0%, rgba(11,11,10,0.65) 100%);
+  display:flex; align-items:flex-end; justify-content:center; padding-bottom:70px;
+}
+.banner-text{ text-align:center; color:#fff; }
+.banner-text .eyebrow{ color:var(--orange); justify-content:center; }
+.banner-text h2{ color:#fff; font-size:clamp(26px,3.4vw,40px); margin-top:14px; max-width:640px; }
+
+/* ============ FAQ ============ */
+.faq{ background:var(--charcoal); color:#fff; padding:130px 0; }
+.faq-grid{ display:grid; grid-template-columns:0.9fr 1.1fr; gap:70px; align-items:center; }
+.faq .section-head h2{ color:#fff; text-align:left; }
+.faq .section-head{ text-align:left; margin-bottom:40px; }
+.faq-img{ border-radius:var(--radius); overflow:hidden; box-shadow:var(--shadow-lg); aspect-ratio:4/5; }
+.faq-img img{ width:100%; height:100%; object-fit:cover; }
+.acc-item{ border-bottom:1px solid rgba(255,255,255,0.12); }
+.acc-head{
+  display:flex; align-items:center; justify-content:space-between; padding:22px 0;
+  cursor:pointer; gap:20px;
+}
+.acc-head h4{ color:#fff; font-size:17px; font-weight:500; }
+.acc-icon{
+  width:30px; height:30px; border-radius:50%; border:1.5px solid var(--orange);
+  display:flex; align-items:center; justify-content:center; flex-shrink:0; position:relative;
+  transition: transform .35s ease, background .35s ease;
+}
+.acc-icon::before, .acc-icon::after{
+  content:''; position:absolute; background:var(--orange); transition: transform .35s ease;
+}
+.acc-icon::before{ width:12px; height:1.5px; }
+.acc-icon::after{ width:1.5px; height:12px; }
+.acc-item.open .acc-icon{ background:var(--orange); transform:rotate(180deg); }
+.acc-item.open .acc-icon::before, .acc-item.open .acc-icon::after{ background:var(--charcoal); }
+.acc-item.open .acc-icon::after{ transform:scaleY(0); }
+.acc-body{ max-height:0; overflow:hidden; transition:max-height .4s ease; }
+.acc-body p{ color:rgba(255,255,255,0.6); font-size:14.5px; line-height:1.75; padding-bottom:24px; max-width:520px; }
+
+/* ============ HOW IT WORKS ============ */
+.how{ padding:130px 0; }
+.how-grid{ display:grid; grid-template-columns:1fr 1fr; gap:70px; align-items:center; }
+.how .section-head{ text-align:left; margin-bottom:44px; }
+.step-card{
+  display:flex; gap:22px; padding:26px 0; border-bottom:1px solid var(--line);
+}
+.step-card:last-child{ border-bottom:none; }
+.step-num{
+  font-family:'Fraunces', serif; font-size:32px; color:var(--orange); font-weight:500; flex-shrink:0; width:48px;
+}
+.step-copy h4{ font-size:19px; margin-bottom:8px; font-weight:500; }
+.step-copy p{ color:var(--gray); font-size:14.5px; line-height:1.7; max-width:380px; }
+.how-img{ border-radius:var(--radius); overflow:hidden; box-shadow:var(--shadow-lg); aspect-ratio:4/5;}
+.how-img img{ width:100%; height:100%; object-fit:cover; }
+
+/* ============ PORTFOLIO ============ */
+.portfolio{ background:var(--black); padding:130px 0 100px; text-align:center; }
+.portfolio .section-head h2{ color:#fff; }
+.portfolio .eyebrow{ justify-content:center; }
+.masonry{
+  column-count:4; column-gap:16px; margin-top:60px; text-align:left;
+}
+.masonry-item{
+  break-inside:avoid; margin-bottom:16px; border-radius:14px; overflow:hidden; position:relative;
+  box-shadow:0 10px 30px rgba(0,0,0,0.4);
+}
+.masonry-item img{ width:100%; display:block; transition:transform .6s ease; }
+.masonry-item:hover img{ transform:scale(1.08); }
+.masonry-overlay{
+  position:absolute; inset:0; background:linear-gradient(180deg, transparent 50%, rgba(0,0,0,0.75) 100%);
+  opacity:0; transition:opacity .35s ease;
+  display:flex; align-items:flex-end; padding:16px;
+}
+.masonry-item:hover .masonry-overlay{ opacity:1; }
+.masonry-overlay span{ color:#fff; font-size:12px; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; }
+.portfolio-cta{ margin-top:60px; }
+
+/* ============ TESTIMONIALS ============ */
+.testimonials{ padding:130px 0; background:var(--cream); }
+.t-grid{
+  display:grid; grid-template-columns:repeat(3,1fr); gap:26px; margin-top:60px;
+}
+.t-card{
+  background:#fff; border-radius:var(--radius); padding:32px 28px; box-shadow:var(--shadow-sm);
+  border:1px solid var(--line); transition:transform .35s ease, box-shadow .35s ease;
+}
+.t-card:nth-child(2){ transform:translateY(-16px); }
+.t-card:hover{ transform:translateY(-22px); box-shadow:var(--shadow-md); }
+.t-top{ display:flex; align-items:center; gap:14px; margin-bottom:16px; }
+.t-top img{ width:46px; height:46px; border-radius:50%; object-fit:cover; }
+.t-name{ font-weight:700; font-size:14.5px; color:var(--black); }
+.t-role{ font-size:12.5px; color:var(--gray); }
+.g-badge{ margin-left:auto; width:22px; height:22px; }
+.t-card .stars{ margin-bottom:14px; font-size:14px; }
+.t-card p{ font-size:14.5px; color:var(--ink); line-height:1.75; }
+
+/* ============ SERVICES GRID DARK ============ */
+.grid-dark{ background:var(--charcoal-2); padding:130px 0; }
+.grid-dark .section-head h2{ color:#fff; }
+.grid-dark .eyebrow{ justify-content:center; }
+.dark-cards{ display:grid; grid-template-columns:repeat(3,1fr); gap:24px; margin-top:60px; }
+.dark-card{
+  border:1px solid rgba(255,255,255,0.1); border-radius:var(--radius); padding:36px 30px;
+  transition: border-color .35s ease, transform .35s ease, background .35s ease;
+}
+.dark-card:hover{ border-color:var(--orange); transform:translateY(-6px); background:rgba(246,139,31,0.05); }
+.dark-icon{
+  width:50px; height:50px; border:1.5px solid var(--orange); border-radius:12px;
+  display:flex; align-items:center; justify-content:center; color:var(--orange); margin-bottom:24px;
+}
+.dark-card h4{ color:#fff; font-size:19px; margin-bottom:10px; font-weight:500; }
+.dark-card p{ color:rgba(255,255,255,0.55); font-size:14px; line-height:1.7; margin-bottom:20px; }
+.dark-card .link-arrow{ color:var(--orange); font-size:13px; }
+
+/* ============ CTA STRIP ============ */
+.cta-strip{
+  background:var(--orange); padding:70px 0; text-align:center;
+}
+.cta-strip h2{ color:#fff; font-size:clamp(26px,3vw,36px); margin-bottom:26px; }
+.cta-strip .btn-secondary{ border-color:#fff; color:#fff; }
+.cta-strip .btn-secondary:hover{ background:#fff; color:var(--orange-dark); }
+
+/* ============ FOOTER ============ */
+.footer{ background:var(--black); color:rgba(255,255,255,0.65); padding:90px 0 30px; }
+.footer-top{ display:grid; grid-template-columns:1.4fr 1fr 1fr 1fr 1.3fr; gap:40px; padding-bottom:60px; border-bottom:1px solid rgba(255,255,255,0.1); }
+.footer-brand .brand{ color:#fff; margin-bottom:16px; }
+.footer-brand p{ font-size:14px; line-height:1.7; max-width:270px; margin-bottom:22px; }
+.social-row{ display:flex; gap:12px; }
+.social-row a{
+  width:38px; height:38px; border-radius:50%; border:1px solid rgba(255,255,255,0.18);
+  display:flex; align-items:center; justify-content:center; transition:all .3s ease;
+}
+.social-row a:hover{ background:var(--orange); border-color:var(--orange); }
+.footer-col h5{ color:#fff; font-size:13px; letter-spacing:0.08em; text-transform:uppercase; margin-bottom:20px; font-weight:700; }
+.footer-col ul li{ margin-bottom:12px; }
+.footer-col ul li a{ font-size:14px; transition:color .3s ease; }
+.footer-col ul li a:hover{ color:var(--orange); }
+.newsletter-form{ display:flex; margin-top:16px; border:1px solid rgba(255,255,255,0.18); border-radius:100px; overflow:hidden; padding:4px; }
+.newsletter-form input{
+  flex:1; background:transparent; border:none; outline:none; padding:10px 16px; color:#fff; font-size:13px; font-family:inherit;
+}
+.newsletter-form input::placeholder{ color:rgba(255,255,255,0.4); }
+.newsletter-form button{
+  background:var(--orange); color:#fff; border-radius:100px; padding:10px 18px; font-size:12px; font-weight:700;
+  flex-shrink:0;
+}
+.footer-bottom{
+  display:flex; align-items:center; justify-content:space-between; padding-top:28px; font-size:13px; flex-wrap:wrap; gap:14px;
+}
+.footer-bottom a{ margin-left:20px; }
+
+/* ============ SCROLL REVEAL ============ */
+.reveal{ opacity:0; transform:translateY(28px); transition:opacity .8s ease, transform .8s ease; }
+.reveal.in{ opacity:1; transform:translateY(0); }
+
+/* ============ RESPONSIVE ============ */
+@media (max-width:1080px){
+  .hero-grid, .faq-grid, .how-grid{ grid-template-columns:1fr; }
+  .stats-row{ grid-template-columns:1fr 1fr 1fr; }
+  .t-grid, .dark-cards{ grid-template-columns:1fr 1fr; }
+  .footer-top{ grid-template-columns:1fr 1fr; }
+  .masonry{ column-count:3; }
+}
+@media (max-width:760px){
+  .nav-links{ display:none; }
+  .nav-cta .btn-secondary{ display:none; }
+  .hero{ padding-top:120px; }
+  .service-row, .service-row.reverse{ grid-template-columns:1fr; }
+  .service-row.reverse .s-media, .service-row.reverse .s-copy{ order:0; }
+  .stats-row{ grid-template-columns:1fr; }
+  .t-grid, .dark-cards{ grid-template-columns:1fr; }
+  .t-card:nth-child(2){ transform:none; }
+  .footer-top{ grid-template-columns:1fr; }
+  .masonry{ column-count:2; }
+  .collage{ grid-template-columns:1fr; grid-template-rows:auto; }
+  .collage-item.tall{ grid-row:auto; }
+}
+</style>
+</head>
+<body>
+
+<!-- ============ NAV ============ -->
+<nav class="nav">
+  <div class="container">
+    <a href="#" class="brand">Lumière<span>Retouch</span></a>
+    <div class="nav-links">
+      <a href="#services">Services</a>
+      <a href="#how">Process</a>
+      <a href="#portfolio">Portfolio</a>
+      <a href="#faq">FAQ</a>
+      <a href="#contact">Contact</a>
+    </div>
+    <div class="nav-cta">
+      <a href="#pricing" class="btn btn-secondary" style="padding:12px 22px;">View Pricing</a>
+      <a href="#contact" class="btn btn-primary" style="padding:12px 26px;">Get Started</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ============ HERO ============ -->
+<section class="hero">
+  <div class="container hero-grid">
+    <div class="hero-left">
+      <span class="eyebrow">Photo editing for listings that sell</span>
+      <h1>REAL ESTATE<br>PHOTO EDITING</h1>
+      <p>We turn raw listing photos into magazine‑quality images — enhancement, virtual staging, HDR blending, and twilight conversions, delivered by real editors within 24 hours.</p>
+      <div class="hero-actions">
+        <a href="#contact" class="btn btn-primary">Get Started</a>
+        <a href="#pricing" class="btn btn-secondary">View Pricing</a>
+      </div>
+      <div class="trust-row">
+        <div class="avatars">
+          <img src="https://images.unsplash.com/photo-1633332755192-727a05c4013d?w=80&q=80&auto=format&fit=crop" alt="">
+          <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=80&q=80&auto=format&fit=crop" alt="">
+          <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=80&q=80&auto=format&fit=crop" alt="">
+        </div>
+        <div>
+          <div class="stars">★★★★★</div>
+          <div class="trust-text"><strong>4.9/5</strong> from 900+ agent reviews</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-right">
+      <div class="collage">
+        <div class="collage-item tall">
+          <img src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?w=700&q=80&auto=format&fit=crop" alt="Modern living room">
+          <span class="collage-tag">Living Room</span>
+        </div>
+        <div class="collage-item">
+          <img src="https://images.unsplash.com/photo-1620626011761-996317b8d101?w=700&q=80&auto=format&fit=crop" alt="Luxury bathroom">
+          <span class="collage-tag">Bathroom</span>
+        </div>
+        <div class="collage-item">
+          <img src="https://images.unsplash.com/photo-1556911220-e15b29be8c8f?w=700&q=80&auto=format&fit=crop" alt="Bright kitchen">
+          <span class="collage-tag">Kitchen</span>
+        </div>
+        <div class="ba-slider" style="grid-column:1 / -1; aspect-ratio:16/8;">
+          <img src="https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=900&q=45&sat=-70&auto=format&fit=crop" alt="Apartment before">
+          <div class="ba-after-wrap"><img src="https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=900&q=80&auto=format&fit=crop" alt="Apartment after"></div>
+          <div class="ba-handle"></div>
+          <span class="ba-label before">RAW</span>
+          <span class="ba-label after">EDITED</span>
+        </div>
+      </div>
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-num">11+</div><div class="stat-label">Years Experience</div></div>
+        <div class="stat-card"><div class="stat-num">99%</div><div class="stat-label">Happy Clients</div></div>
+        <div class="stat-card"><div class="stat-num">1800+</div><div class="stat-label">Projects Completed</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ INTRO ============ -->
+<section class="intro reveal">
+  <div class="container">
+    <span class="eyebrow" style="justify-content:center;">Why it matters</span>
+    <h2>First Impression for Real Estate Photo Editing</h2>
+    <p>Ninety‑five percent of buyers begin their search online. Our editors enhance light, color and composition on every image so your listing earns the click, the showing, and the offer — without ever looking over‑processed.</p>
+    <div class="divider"></div>
+  </div>
+</section>
+
+<!-- ============ SERVICES ALTERNATING ============ -->
+<section class="services" id="services">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow" style="justify-content:center;">Our craft</span>
+      <h2>THIS IS WHAT WE DO</h2>
+    </div>
+
+    <div class="service-row reveal">
+      <div class="s-media">
+        <img src="https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=900&q=80&auto=format&fit=crop" alt="Photo enhancement">
+      </div>
+      <div class="s-copy">
+        <span class="s-index">01 — Enhancement</span>
+        <div class="s-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></div>
+        <h3>Photo Enhancement</h3>
+        <p>Color correction, exposure balancing, and sky replacement that make every room feel true‑to‑life and inviting — the foundation of every listing package.</p>
+        <a href="#contact" class="btn btn-sm">Learn More</a>
+      </div>
+    </div>
+
+    <div class="service-row reverse reveal">
+      <div class="s-media">
+        <img src="https://images.unsplash.com/photo-1615874959474-d609969a20ed?w=900&q=80&auto=format&fit=crop" alt="Virtual staging">
+      </div>
+      <div class="s-copy">
+        <span class="s-index">02 — Staging</span>
+        <div class="s-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 20h18M4 20V10l8-6 8 6v10M9 20v-6h6v6"/></svg></div>
+        <h3>Virtual Staging</h3>
+        <p>Photo‑realistic furniture and décor added to empty rooms, helping buyers picture themselves living there — swapped or removed in a single revision.</p>
+        <a href="#contact" class="btn btn-sm">Learn More</a>
+      </div>
+    </div>
+
+    <div class="service-row reveal">
+      <div class="s-media">
+        <img src="https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?w=900&q=80&auto=format&fit=crop" alt="HDR processing">
+      </div>
+      <div class="s-copy">
+        <span class="s-index">03 — HDR</span>
+        <div class="s-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="M21 16l-5-5-4 4-3-3-6 6"/></svg></div>
+        <h3>HDR Processing</h3>
+        <p>Multiple bracketed exposures blended into one balanced image — bright windows, lit interiors, and natural shadow detail, all in a single frame.</p>
+        <a href="#contact" class="btn btn-sm">Learn More</a>
+      </div>
+    </div>
+
+    <div class="service-row reverse reveal">
+      <div class="s-media">
+        <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=900&q=80&auto=format&fit=crop" alt="Panorama stitching">
+      </div>
+      <div class="s-copy">
+        <span class="s-index">04 — Panorama</span>
+        <div class="s-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="7" width="20" height="10" rx="2"/><path d="M8 7v10M16 7v10"/></svg></div>
+        <h3>Panorama Stitching</h3>
+        <p>Seamless wide‑angle and 360° panoramas stitched from multiple shots, ideal for open‑concept spaces, virtual tours, and aerial lot views.</p>
+        <a href="#contact" class="btn btn-sm">Learn More</a>
+      </div>
+    </div>
+
+    <div class="service-row reveal">
+      <div class="s-media">
+        <img src="https://images.unsplash.com/photo-1600585154526-990dced4db0d?w=900&q=80&auto=format&fit=crop" alt="Video editing">
+      </div>
+      <div class="s-copy">
+        <span class="s-index">05 — Video</span>
+        <div class="s-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="14" height="14" rx="2"/><path d="M17 9l4-2v10l-4-2"/></svg></div>
+        <h3>Video Editing</h3>
+        <p>Cinematic walkthroughs with color grading, stabilization, and licensed music — cut for MLS, social, and full‑length listing tours.</p>
+        <a href="#contact" class="btn btn-sm">Learn More</a>
+      </div>
+    </div>
+
+    <div class="service-row reverse reveal">
+      <div class="s-media">
+        <img src="https://images.unsplash.com/photo-1600566752355-35792bedcfea?w=900&q=80&auto=format&fit=crop" alt="Floor plan conversion">
+      </div>
+      <div class="s-copy">
+        <span class="s-index">06 — Floor Plans</span>
+        <div class="s-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="1"/><path d="M3 12h10M13 3v9M13 12v9"/></svg></div>
+        <h3>Floor Plan Conversion</h3>
+        <p>Hand‑sketched or 2D plans converted into clean, dimensioned 2D or 3D renders that give buyers an instant sense of layout and flow.</p>
+        <a href="#contact" class="btn btn-sm">Learn More</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FULL WIDTH BANNER ============ -->
+<section class="banner reveal">
+  <img src="https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?w=1800&q=80&auto=format&fit=crop" alt="Warm luxury living room with fireplace">
+  <div class="banner-overlay">
+    <div class="banner-text">
+      <span class="eyebrow">Every listing deserves its best light</span>
+      <h2>We don't just edit photos — we shape first impressions.</h2>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FAQ ============ -->
+<section class="faq" id="faq">
+  <div class="container faq-grid">
+    <div>
+      <div class="section-head reveal">
+        <span class="eyebrow">Good to know</span>
+        <h2>Frequently Asked Questions</h2>
+      </div>
+
+      <div class="acc-list reveal">
+        <div class="acc-item open">
+          <div class="acc-head"><h4>How fast is turnaround?</h4><div class="acc-icon"></div></div>
+          <div class="acc-body"><p>Most orders are delivered within 24 hours. Rush delivery in as little as 8 hours is available for an additional fee on urgent listings.</p></div>
+        </div>
+        <div class="acc-item">
+          <div class="acc-head"><h4>What file formats do you accept?</h4><div class="acc-icon"></div></div>
+          <div class="acc-body"><p>We work with JPEG, RAW, TIFF and HEIC files straight from any DSLR, mirrorless camera, or smartphone — no special export needed.</p></div>
+        </div>
+        <div class="acc-item">
+          <div class="acc-head"><h4>Do you offer revisions?</h4><div class="acc-icon"></div></div>
+          <div class="acc-body"><p>Yes. Every package includes unlimited revisions until you're satisfied, with most requests turned around the same day.</p></div>
+        </div>
+        <div class="acc-item">
+          <div class="acc-head"><h4>Can you match my brand's editing style?</h4><div class="acc-icon"></div></div>
+          <div class="acc-body"><p>Absolutely. Send us a few reference images and we'll build a custom preset so every listing across your team looks consistent.</p></div>
+        </div>
+        <div class="acc-item">
+          <div class="acc-head"><h4>Is there a minimum order size?</h4><div class="acc-icon"></div></div>
+          <div class="acc-body"><p>No minimums. Order a single hero shot or a full 60‑photo shoot — pricing simply scales per image.</p></div>
+        </div>
+      </div>
+    </div>
+    <div class="faq-img reveal">
+      <img src="https://images.unsplash.com/photo-1600210491892-03d54c0aaf87?w=800&q=80&auto=format&fit=crop" alt="Elegant interior">
+    </div>
+  </div>
+</section>
+
+<!-- ============ HOW IT WORKS ============ -->
+<section class="how" id="how">
+  <div class="container how-grid">
+    <div>
+      <div class="section-head reveal">
+        <span class="eyebrow">Simple by design</span>
+        <h2>How It Works</h2>
+      </div>
+      <div class="reveal">
+        <div class="step-card">
+          <div class="step-num">1</div>
+          <div class="step-copy"><h4>Upload Photos</h4><p>Drop your images into our secure portal or Dropbox — RAW or JPEG, any camera.</p></div>
+        </div>
+        <div class="step-card">
+          <div class="step-num">2</div>
+          <div class="step-copy"><h4>We Process</h4><p>A dedicated editor enhances, blends and stages each image by hand, no batch filters.</p></div>
+        </div>
+        <div class="step-card">
+          <div class="step-num">3</div>
+          <div class="step-copy"><h4>Receive Delivery</h4><p>Download your gallery in 24 hours, ready for MLS, print, and social media.</p></div>
+        </div>
+      </div>
+    </div>
+    <div class="how-img reveal">
+      <img src="https://images.unsplash.com/photo-1600607687644-c7171b42498f?w=800&q=80&auto=format&fit=crop" alt="Modern fireplace living room">
+    </div>
+  </div>
+</section>
+
+<!-- ============ PORTFOLIO ============ -->
+<section class="portfolio" id="portfolio">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Selected work</span>
+      <h2>Portfolio</h2>
+    </div>
+    <div class="masonry reveal">
+      <div class="masonry-item"><img src="https://images.unsplash.com/photo-1556911220-e15b29be8c8f?w=600&q=80&auto=format&fit=crop"><div class="masonry-overlay"><span>Kitchen</span></div></div>
+      <div class="masonry-item"><img src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?w=600&q=80&auto=format&fit=crop"><div class="masonry-overlay"><span>Living Room</span></div></div>
+      <div class="masonry-item"><img src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=600&q=80&auto=format&fit=crop"><div class="masonry-overlay"><span>Villa Exterior</span></div></div>
+      <div class="masonry-item"><img src="https://images.unsplash.com/photo-1620626011761-996317b8d101?w=600&q=80&auto=format&fit=crop"><div class="masonry-overlay"><span>Bathroom</span></div></div>
+      <div class="masonry-item"><img src="https://images.unsplash.com/photo-1616594039964-ae9021a400a0?w=600&q=80&auto=format&fit=crop"><div class="masonry-overlay"><span>Bedroom</span></div></div>
+      <div class="masonry-item"><img src="https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=600&q=80&auto=format&fit=crop"><div class="masonry-overlay"><span>Apartment</span></div></div>
+      <div class="masonry-item"><img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=600&q=80&auto=format&fit=crop"><div class="masonry-overlay"><span>Fireplace Room</span></div></div>
+      <div class="masonry-item"><img src="https://images.unsplash.com/photo-1613977257363-707ba9348227?w=600&q=80&auto=format&fit=crop"><div class="masonry-overlay"><span>Exterior Home</span></div></div>
+      <div class="masonry-item"><img src="https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?w=600&q=80&auto=format&fit=crop"><div class="masonry-overlay"><span>Villa Interior</span></div></div>
+      <div class="masonry-item"><img src="https://images.unsplash.com/photo-1615874959474-d609969a20ed?w=600&q=80&auto=format&fit=crop"><div class="masonry-overlay"><span>Living Room</span></div></div>
+      <div class="masonry-item"><img src="https://images.unsplash.com/photo-1600566752355-35792bedcfea?w=600&q=80&auto=format&fit=crop"><div class="masonry-overlay"><span>Floor Plan</span></div></div>
+      <div class="masonry-item"><img src="https://images.unsplash.com/photo-1600210491892-03d54c0aaf87?w=600&q=80&auto=format&fit=crop"><div class="masonry-overlay"><span>Interior Detail</span></div></div>
+    </div>
+    <div class="portfolio-cta reveal">
+      <a href="#contact" class="btn btn-primary">See Full Portfolio</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TESTIMONIALS ============ -->
+<section class="testimonials">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Client love</span>
+      <h2>Trusted by Agents Everywhere</h2>
+    </div>
+    <div class="t-grid reveal">
+      <div class="t-card">
+        <div class="t-top">
+          <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=100&q=80&auto=format&fit=crop" alt="">
+          <div><div class="t-name">Sarah Whitfield</div><div class="t-role">Compass Realty</div></div>
+          <svg class="g-badge" viewBox="0 0 24 24"><path fill="#F68B1F" d="M21.6 12.2c0-.7-.06-1.4-.18-2H12v3.8h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3z"/><path fill="#161513" d="M12 22c2.7 0 5-.9 6.6-2.4l-3.2-2.5c-.9.6-2 1-3.4 1a5.9 5.9 0 0 1-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22z"/><path fill="#6f6b64" d="M6.4 13.9a5.9 5.9 0 0 1 0-3.8V7.5H3.1a10 10 0 0 0 0 9l3.3-2.6z"/><path fill="#9a958c" d="M12 6a5.4 5.4 0 0 1 3.8 1.5l2.9-2.9A9.6 9.6 0 0 0 12 2a10 10 0 0 0-8.9 5.5l3.3 2.6A5.9 5.9 0 0 1 12 6z"/></svg>
+        </div>
+        <div class="stars">★★★★★</div>
+        <p>Turnaround is unbelievably fast and the color grading always looks natural. My listings get noticeably more clicks now.</p>
+      </div>
+      <div class="t-card">
+        <div class="t-top">
+          <img src="https://images.unsplash.com/photo-1492562080023-ab3db95bfbce?w=100&q=80&auto=format&fit=crop" alt="">
+          <div><div class="t-name">Marcus Lane</div><div class="t-role">Lane & Co. Properties</div></div>
+          <svg class="g-badge" viewBox="0 0 24 24"><path fill="#F68B1F" d="M21.6 12.2c0-.7-.06-1.4-.18-2H12v3.8h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3z"/><path fill="#161513" d="M12 22c2.7 0 5-.9 6.6-2.4l-3.2-2.5c-.9.6-2 1-3.4 1a5.9 5.9 0 0 1-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22z"/><path fill="#6f6b64" d="M6.4 13.9a5.9 5.9 0 0 1 0-3.8V7.5H3.1a10 10 0 0 0 0 9l3.3-2.6z"/><path fill="#9a958c" d="M12 6a5.4 5.4 0 0 1 3.8 1.5l2.9-2.9A9.6 9.6 0 0 0 12 2a10 10 0 0 0-8.9 5.5l3.3 2.6A5.9 5.9 0 0 1 12 6z"/></svg>
+        </div>
+        <div class="stars">★★★★★</div>
+        <p>The virtual staging is genuinely photo‑realistic. Buyers can't tell it's not real furniture, and vacant listings sell faster.</p>
+      </div>
+      <div class="t-card">
+        <div class="t-top">
+          <img src="https://images.unsplash.com/photo-1487412720507-e7ab37603c6f?w=100&q=80&auto=format&fit=crop" alt="">
+          <div><div class="t-name">Priya Anand</div><div class="t-role">Anand Realty Group</div></div>
+          <svg class="g-badge" viewBox="0 0 24 24"><path fill="#F68B1F" d="M21.6 12.2c0-.7-.06-1.4-.18-2H12v3.8h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3z"/><path fill="#161513" d="M12 22c2.7 0 5-.9 6.6-2.4l-3.2-2.5c-.9.6-2 1-3.4 1a5.9 5.9 0 0 1-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22z"/><path fill="#6f6b64" d="M6.4 13.9a5.9 5.9 0 0 1 0-3.8V7.5H3.1a10 10 0 0 0 0 9l3.3-2.6z"/><path fill="#9a958c" d="M12 6a5.4 5.4 0 0 1 3.8 1.5l2.9-2.9A9.6 9.6 0 0 0 12 2a10 10 0 0 0-8.9 5.5l3.3 2.6A5.9 5.9 0 0 1 12 6z"/></svg>
+        </div>
+        <div class="stars">★★★★★</div>
+        <p>Consistent quality across every order and a support team that actually responds. It's the only editing partner our brokerage uses.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SERVICES GRID DARK ============ -->
+<section class="grid-dark">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">The full menu</span>
+      <h2>Premium Services</h2>
+    </div>
+    <div class="dark-cards reveal">
+      <div class="dark-card">
+        <div class="dark-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></div>
+        <h4>Photo Enhancement</h4>
+        <p>Color, exposure and detail correction for true‑to‑life, listing‑ready images.</p>
+        <a href="#" class="link-arrow">Learn More →</a>
+      </div>
+      <div class="dark-card">
+        <div class="dark-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 20h18M4 20V10l8-6 8 6v10M9 20v-6h6v6"/></svg></div>
+        <h4>Virtual Staging</h4>
+        <p>Realistic furniture and décor placed into empty rooms in any style.</p>
+        <a href="#" class="link-arrow">Learn More →</a>
+      </div>
+      <div class="dark-card">
+        <div class="dark-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="M21 16l-5-5-4 4-3-3-6 6"/></svg></div>
+        <h4>HDR Processing</h4>
+        <p>Balanced exposure blending for bright windows and lit interiors.</p>
+        <a href="#" class="link-arrow">Learn More →</a>
+      </div>
+      <div class="dark-card">
+        <div class="dark-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4l16 16M4 20L20 4"/><rect x="3" y="3" width="18" height="18" rx="3"/></svg></div>
+        <h4>Photo Manipulation</h4>
+        <p>Object removal, sky replacement, and creative composites done by hand.</p>
+        <a href="#" class="link-arrow">Learn More →</a>
+      </div>
+      <div class="dark-card">
+        <div class="dark-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="14" height="14" rx="2"/><path d="M17 9l4-2v10l-4-2"/></svg></div>
+        <h4>Video Editing</h4>
+        <p>Cinematic walkthroughs, color grading and licensed music, cut for any platform.</p>
+        <a href="#" class="link-arrow">Learn More →</a>
+      </div>
+      <div class="dark-card">
+        <div class="dark-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="1"/><path d="M3 12h10M13 3v9M13 12v9"/></svg></div>
+        <h4>Floor Plan</h4>
+        <p>Clean, dimensioned 2D and 3D floor plans built from sketches or scans.</p>
+        <a href="#" class="link-arrow">Learn More →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CTA STRIP ============ -->
+<section class="cta-strip" id="pricing">
+  <div class="container">
+    <h2>Ready to make your listings unforgettable?</h2>
+    <a href="#contact" class="btn btn-secondary">Get Started Today</a>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer class="footer" id="contact">
+  <div class="container">
+    <div class="footer-top">
+      <div class="footer-col footer-brand">
+        <a href="#" class="brand">Lumière<span>Retouch</span></a>
+        <p>Premium photo and video editing for real estate professionals, agencies, and photographers worldwide.</p>
+        <div class="social-row">
+          <a href="#" aria-label="Instagram"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg></a>
+          <a href="#" aria-label="Facebook"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6"><path d="M14 9h3V5h-3a4 4 0 0 0-4 4v2H7v4h3v6h4v-6h3l1-4h-4V9a1 1 0 0 1 1-1z"/></svg></a>
+          <a href="#" aria-label="LinkedIn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M7 10v7M7 7v.01M12 17v-4a2 2 0 0 1 4 0v4M12 13v4"/></svg></a>
+          <a href="#" aria-label="Pinterest"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M9 17c1-3 2-7 2-9a2 2 0 0 1 4 0c0 2-1 5-1 5s3 1 3-3a5 5 0 0 0-9-3"/></svg></a>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h5>Company</h5>
+        <ul>
+          <li><a href="#">About Us</a></li>
+          <li><a href="#">Our Editors</a></li>
+          <li><a href="#">Careers</a></li>
+          <li><a href="#">Reviews</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h5>Services</h5>
+        <ul>
+          <li><a href="#">Photo Enhancement</a></li>
+          <li><a href="#">Virtual Staging</a></li>
+          <li><a href="#">HDR Processing</a></li>
+          <li><a href="#">Video Editing</a></li>
+          <li><a href="#">Floor Plans</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h5>Help</h5>
+        <ul>
+          <li><a href="#">Pricing</a></li>
+          <li><a href="#">FAQ</a></li>
+          <li><a href="#">Turnaround Times</a></li>
+          <li><a href="#">Support</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h5>Contact</h5>
+        <ul>
+          <li><a href="mailto:hello@lumiereretouch.com">hello@lumiereretouch.com</a></li>
+          <li><a href="tel:+18005551234">+1 (800) 555‑1234</a></li>
+          <li><a href="#">21 Bayview Studio, Suite 400<br>San Diego, CA</a></li>
+        </ul>
+        <form class="newsletter-form" onsubmit="return false;">
+          <input type="email" placeholder="Your email">
+          <button type="submit">Join</button>
+        </form>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Lumière Retouch. All rights reserved.</span>
+      <div>
+        <a href="#">Privacy Policy</a>
+        <a href="#">Terms of Service</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+// FAQ accordion
+document.querySelectorAll('.acc-item').forEach(item=>{
+  const head = item.querySelector('.acc-head');
+  const body = item.querySelector('.acc-body');
+  if(item.classList.contains('open')){ body.style.maxHeight = body.scrollHeight + 'px'; }
+  head.addEventListener('click', ()=>{
+    const isOpen = item.classList.contains('open');
+    document.querySelectorAll('.acc-item').forEach(i=>{
+      i.classList.remove('open');
+      i.querySelector('.acc-body').style.maxHeight = null;
+    });
+    if(!isOpen){
+      item.classList.add('open');
+      body.style.maxHeight = body.scrollHeight + 'px';
+    }
+  });
+});
+
+// Scroll reveal
+const reveals = document.querySelectorAll('.reveal');
+const io = new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+},{ threshold:0.12 });
+reveals.forEach(r=> io.observe(r));
+
+// Before/after slider (signature interaction)
+function initBA(el){
+  const handle = el.querySelector('.ba-handle');
+  const afterWrap = el.querySelector('.ba-after-wrap');
+  let dragging = false;
+  function syncWidth(){ el.style.setProperty('--slider-w', el.getBoundingClientRect().width + 'px'); }
+  syncWidth();
+  window.addEventListener('resize', syncWidth);
+  function setX(clientX){
+    const rect = el.getBoundingClientRect();
+    let pct = ((clientX - rect.left) / rect.width) * 100;
+    pct = Math.max(0, Math.min(100, pct));
+    afterWrap.style.width = pct + '%';
+    handle.style.left = pct + '%';
+  }
+  el.addEventListener('mousedown', e=>{ dragging = true; setX(e.clientX); });
+  window.addEventListener('mousemove', e=>{ if(dragging) setX(e.clientX); });
+  window.addEventListener('mouseup', ()=> dragging = false);
+  el.addEventListener('touchstart', e=>{ dragging = true; setX(e.touches[0].clientX); });
+  el.addEventListener('touchmove', e=>{ if(dragging) setX(e.touches[0].clientX); });
+  window.addEventListener('touchend', ()=> dragging = false);
+}
+document.querySelectorAll('.ba-slider').forEach(initBA);
+</script>
+</body>
+</html>
